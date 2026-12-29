@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Derivatives in Computer Graphics</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            background: #eaf3ff;
+        }
+
+        h1 {
+            color: #174b80;
+        }
+
+        canvas {
+            background: white;
+            border: 2px solid black;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 10px 25px;
+            margin: 10px;
+            cursor: pointer;
+        }
+
+        .info {
+            font-size: 20px;
+            margin: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Car Motion Simulation Using Derivatives</h1>
+
+    <p>Application of Derivatives in Computer Graphics</p>
+
+    <canvas id="myCanvas" width="700" height="300">
+    </canvas>
+
+    <div class="info">
+        Time: <span id="time">0</span> s
+    </div>
+
+    <div class="info">
+        Velocity: <span id="velocity">0</span> m/s
+    </div>
+
+    <div class="info">
+        Acceleration: <span id="acceleration">2</span> m/s²
+    </div>
+
+    <button onclick="startSimulation()">Start</button>
+    <button onclick="stopSimulation()">Pause</button>
+    <button onclick="resetSimulation()">Reset</button>
+
+    <script>
+
+        const canvas = document.getElementById("myCanvas");
+        const ctx = canvas.getContext("2d");
+
+        let time = 0;
+        let running = false;
+        let animation;
+
+        // Constant acceleration
+        const a = 2;
+
+        function drawCar(x) {
+
+            ctx.clearRect(0, 0, 700, 300);
+
+            // Draw road
+            ctx.fillStyle = "#555";
+            ctx.fillRect(0, 220, 700, 80);
+
+            // Road markings
+            ctx.strokeStyle = "white";
+            ctx.setLineDash([20, 15]);
+            ctx.beginPath();
+            ctx.moveTo(0, 260);
+            ctx.lineTo(700, 260);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Car body
+            ctx.fillStyle = "red";
+            ctx.fillRect(x, 170, 100, 40);
+
+            // Car roof
+            ctx.fillStyle = "blue";
+            ctx.fillRect(x + 20, 140, 60, 30);
+
+            // Wheels
+            ctx.fillStyle = "black";
+
+            ctx.beginPath();
+            ctx.arc(x + 20, 210, 12, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(x + 80, 210, 12, 0, Math.PI * 2);
+            ctx.fill();
+
+        }
+
+        function update() {
+
+            if (!running) return;
+
+            time += 0.05;
+
+            // Position: s = 1/2 at²
+            let position = 0.5 * a * time * time;
+
+            // Velocity: v = ds/dt = at
+            let velocity = a * time;
+
+            // Acceleration: a = dv/dt
+            let acceleration = a;
+
+            document.getElementById("time").innerText =
+                time.toFixed(2);
+
+            document.getElementById("velocity").innerText =
+                velocity.toFixed(2);
+
+            document.getElementById("acceleration").innerText =
+                acceleration;
+
+            let x = 20 + (position % 560);
+
+            drawCar(x);
+
+            animation = requestAnimationFrame(update);
+        }
+
+        function startSimulation() {
+
+            if (!running) {
+                running = true;
+                update();
+            }
+
+        }
+
+        function stopSimulation() {
+
+            running = false;
+            cancelAnimationFrame(animation);
+
+        }
+
+        function resetSimulation() {
+
+            stopSimulation();
+
+            time = 0;
+
+            document.getElementById("time").innerText = "0";
+            document.getElementById("velocity").innerText = "0";
+            document.getElementById("acceleration").innerText = "2";
+
+            drawCar(20);
+
+        }
+
+        drawCar(20);
+
+    </script>
+
+</body>
+</html>
